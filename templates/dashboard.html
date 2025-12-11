@@ -11,7 +11,7 @@
                     <div class="card bg-light p-3">
                         <h5>Estado de Pago</h5>
                         <p class="fs-4">
-                            {% if pago and pago.pagado %}
+                            {% if pago_mes and pago_mes.pagado %}
                                 <span class="badge bg-success">✅ Pagado este mes</span>
                             {% else %}
                                 <span class="badge bg-warning">⚠️ Pendiente</span>
@@ -42,9 +42,13 @@
         <div class="card p-3">
             <h5>📋 Acciones Rápidas</h5>
             <div class="d-grid gap-2">
-                <a href="/confirmar_pago/{{ now.strftime('%Y-%m') if now else '2024-12' }}" class="btn btn-success">
-                    ✅ Confirmar Pago Mensual
-                </a>
+                <!-- BOTÓN CORREGIDO: ahora usa FORM con POST -->
+                <form action="/confirmar_pago/{{ mes_actual }}" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-success w-100">
+                        ✅ Confirmar Pago Mensual
+                    </button>
+                </form>
+                
                 <a href="/entrenamientos" class="btn btn-info">
                     🏐 Ver Entrenamientos
                 </a>
