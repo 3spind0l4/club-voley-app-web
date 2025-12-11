@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card jugador-card p-4">
+            <h3>👋 ¡Hola, {{ jugador.nombre if jugador else 'Jugador' }}!</h3>
+            <p class="text-muted">Bienvenido al sistema del Club de Vóley</p>
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card bg-light p-3">
+                        <h5>Estado de Pago</h5>
+                        <p class="fs-4">
+                            {% if pago and pago.pagado %}
+                                <span class="badge bg-success">✅ Pagado este mes</span>
+                            {% else %}
+                                <span class="badge bg-warning">⚠️ Pendiente</span>
+                            {% endif %}
+                        </p>
+                        <a href="/pagos" class="btn btn-primary">Ver Pagos</a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card bg-light p-3">
+                        <h5>Próximos Entrenamientos</h5>
+                        <ul class="list-group list-group-flush">
+                            {% for e in entrenamientos[:2] %}
+                            <li class="list-group-item">
+                                <strong>{{ e.fecha }}</strong> - {{ e.horario }}
+                            </li>
+                            {% else %}
+                            <li class="list-group-item">No hay entrenamientos programados</li>
+                            {% endfor %}
+                        </ul>
+                        <a href="/entrenamientos" class="btn btn-primary mt-3">Ver Todos</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>📋 Acciones Rápidas</h5>
+            <div class="d-grid gap-2">
+                <a href="/confirmar_pago/{{ now.strftime('%Y-%m') if now else '2024-12' }}" class="btn btn-success">
+                    ✅ Confirmar Pago Mensual
+                </a>
+                <a href="/entrenamientos" class="btn btn-info">
+                    🏐 Ver Entrenamientos
+                </a>
+                <a href="/perfil" class="btn btn-secondary">
+                    👤 Mi Perfil
+                </a>
+                {% if session.tipo == 'admin' %}
+                <a href="/admin/pagos" class="btn btn-warning">
+                    ⚙️ Panel Admin
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card mt-3 p-3">
+            <h5>📊 Estadísticas</h5>
+            <p><strong>Categoría:</strong> {{ jugador.categoria if jugador else 'No asignada' }}</p>
+            <p><strong>Posición:</strong> {{ jugador.posicion if jugador else 'No definida' }}</p>
+            <p><strong>Teléfono:</strong> {{ jugador.telefono if jugador else 'No registrado' }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

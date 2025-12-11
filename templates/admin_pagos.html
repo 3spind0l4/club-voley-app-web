@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Admin - Pagos{% endblock %}
+{% block content %}
+<div class="card p-4">
+    <h3>⚙️ Panel Admin - Validación de Pagos</h3>
+    <p class="text-muted">Validá los pagos confirmados por los jugadores</p>
+    
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Jugador</th>
+                    <th>Mes</th>
+                    <th>Estado</th>
+                    <th>Confirmado</th>
+                    <th>Validado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pagos %}
+                <tr>
+                    <td><strong>{{ p.nombre }} {{ p.apellido }}</strong></td>
+                    <td>{{ p.mes }}</td>
+                    <td>
+                        {% if p.pagado %}
+                        <span class="badge bg-success">✅ Pagado</span>
+                        {% else %}
+                        <span class="badge bg-warning">⏳ Pendiente</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ p.fecha_confirmacion or 'No' }}</td>
+                    <td>
+                        {% if p.validado %}
+                        <span class="badge bg-success">✅ Sí</span>
+                        {% else %}
+                        <span class="badge bg-secondary">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not p.validado and p.pagado %}
+                        <a href="/validar/{{ p.id }}" class="btn btn-sm btn-success">Validar Pago</a>
+                        {% elif p.validado %}
+                        <button class="btn btn-sm btn-outline-success" disabled>Ya Validado</button>
+                        {% else %}
+                        <button class="btn btn-sm btn-outline-secondary" disabled>Esperando pago</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">No hay pagos pendientes de validación</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

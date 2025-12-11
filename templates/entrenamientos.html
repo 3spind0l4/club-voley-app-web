@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Entrenamientos{% endblock %}
+{% block content %}
+<div class="card p-4">
+    <h3>🏐 Entrenamientos Programados</h3>
+    <p class="text-muted">Confirma tu asistencia a cada entrenamiento</p>
+    
+    <div class="row">
+        {% for e in entrenamientos %}
+        <div class="col-md-6 mb-3">
+            <div class="card {% if asistencias.get(e.id) %}border-success{% endif %}">
+                <div class="card-body">
+                    <h5 class="card-title">{{ e.fecha }} - {{ e.horario }}</h5>
+                    <p class="card-text">{{ e.lugar or 'Cancha Central' }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-primary">{{ e.categoria or 'Todas' }}</span>
+                        <div>
+                            {% if asistencias.get(e.id) %}
+                                <span class="badge bg-success">✅ Ya confirmaste asistencia</span>
+                            {% else %}
+                                <form action="/asistir/{{ e.id }}" method="POST">
+                                    <button type="submit" class="btn btn-success btn-sm">Confirmar Asistencia</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-warning">
+                No hay entrenamientos programados por el momento.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

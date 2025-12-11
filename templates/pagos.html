@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Mis Pagos{% endblock %}
+{% block content %}
+<div class="card p-4">
+    <h3>💰 Mis Pagos Mensuales</h3>
+    <p class="text-muted">Confirma tu pago cada mes con un solo clic</p>
+    
+    <div class="table-responsive mt-3">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Mes</th>
+                    <th>Estado</th>
+                    <th>Validado por Admin</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pagos %}
+                <tr>
+                    <td><strong>{{ p.mes }}</strong></td>
+                    <td>
+                        {% if p.pagado %}
+                        <span class="badge bg-success">✅ Pagado</span>
+                        {% else %}
+                        <span class="badge bg-warning">⏳ Pendiente</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if p.validado %}
+                        <span class="badge bg-success">✅ Validado</span>
+                        {% else %}
+                        <span class="badge bg-secondary">⏳ Pendiente</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not p.pagado %}
+                        <form action="/confirmar_pago/{{ p.mes }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-success">Confirmar Pago</button>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-sm btn-outline-success" disabled>Ya Confirmado</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center">No hay pagos registrados</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="mt-4">
+        <h5>💡 Información</h5>
+        <div class="alert alert-info">
+            <strong>Recordá:</strong> Cada mes debés confirmar tu pago. Luego la administración lo validará.
+        </div>
+    </div>
+</div>
+{% endblock %}

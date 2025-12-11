@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Admin - Entrenamientos{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h3>📅 Entrenamientos Programados</h3>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Horario</th>
+                            <th>Lugar</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in entrenamientos %}
+                        <tr>
+                            <td>{{ e.fecha }}</td>
+                            <td>{{ e.horario }}</td>
+                            <td>{{ e.lugar or 'Cancha Central' }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-danger">Eliminar</button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center">No hay entrenamientos</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h4>➕ Crear Nuevo Entrenamiento</h4>
+            <form action="/nuevo_entrenamiento" method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" name="fecha" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Horario</label>
+                    <input type="time" name="horario" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Lugar</label>
+                    <input type="text" name="lugar" class="form-control" placeholder="Ej: Cancha Central">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Crear Entrenamiento</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
