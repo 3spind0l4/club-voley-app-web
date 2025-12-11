@@ -1,4 +1,4 @@
-# app.py - VERSIÓN FINAL CORREGIDA - Diego Espindola 4°C
+# app.py - VERSIÓN FINAL SIN EMOJIS - Diego Espindola 4°C
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 import sqlite3
 import os
@@ -10,27 +10,36 @@ app.secret_key = "diego-espindola-4c-2025-club-voley"
 
 # ====================== BASE DE DATOS ======================
 def get_db_path():
+    """Retorna la ruta correcta de la base de datos"""
     if os.environ.get('RENDER'):
+        # En Render: usar /tmp/ que tiene permisos de escritura
         db_path = '/tmp/club_voley.db'
-        print(f"RENDER MODE - BD en: {db_path}")
     else:
+        # En local: usar carpeta instance
         db_path = os.path.join(os.getcwd(), 'instance', 'club_voley.db')
-        print(f"LOCAL MODE - BD en: {db_path}")
     
+    # Asegurar que el directorio exista
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
     return db_path
 
 def get_db_connection():
+    """Crea y retorna una conexión a la base de datos"""
     conn = sqlite3.connect(get_db_path())
     conn.row_factory = sqlite3.Row
+    
+    # VERIFICAR SI LAS TABLAS EXISTEN
+    try:
+        conn.execute("SELECT 1 FROM usuarios LIMIT 1")
+    except sqlite3.OperationalError:
+        # Las tablas no existen, crearlas
+        print("Tablas no encontradas. Creando...")
+        create_tables(conn)
+        create_sample_data(conn)
+    
     return conn
 
-def init_db():
-    db_path = get_db_path()
-    print(f"Inicializando BD en: {db_path}")
-    
-    conn = get_db_connection()
-    
+def create_tables(conn):
+    """Crea todas las tablas necesarias"""
     conn.executescript('''
         CREATE TABLE IF NOT EXISTS usuarios (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -75,14 +84,20 @@ def init_db():
             UNIQUE(entrenamiento_id, jugador_id)
         );
     ''')
-    
+    conn.commit()
+    print("Tablas creadas correctamente")
+
+def create_sample_data(conn):
+    """Crea datos de prueba"""
     try:
+        # Usuarios de prueba
         conn.execute("INSERT OR IGNORE INTO usuarios (email, password_hash, tipo) VALUES (?, ?, ?)",
                     ('admin@club.com', generate_password_hash('admin123'), 'admin'))
         
         conn.execute("INSERT OR IGNORE INTO usuarios (email, password_hash, tipo) VALUES (?, ?, ?)",
                     ('jugador@club.com', generate_password_hash('123456'), 'jugador'))
         
+        # Datos del jugador
         conn.execute('''
             INSERT OR IGNORE INTO jugadores 
             (usuario_id, nombre, apellido, telefono, posicion, categoria)
@@ -91,13 +106,10 @@ def init_db():
         ''')
         
         conn.commit()
-        print("Base de datos inicializada correctamente")
+        print("Datos de prueba creados")
         
     except Exception as e:
-        print(f"Error al crear datos de prueba: {e}")
-        conn.rollback()
-    
-    conn.close()
+        print(f"Error al crear datos: {e}")
 
 # ====================== RUTAS ======================
 @app.route('/')
@@ -156,7 +168,6 @@ def dashboard():
     
     entrenamientos = conn.execute('''
         SELECT * FROM entrenamientos 
-        WHERE fecha >= date('now') 
         ORDER BY fecha ASC 
         LIMIT 3
     ''').fetchall()
@@ -339,15 +350,27 @@ def perfil():
     conn.close()
     return render_template('perfil.html', jugador=jugador)
 
-# ====================== INICIO ======================
+# ====================== INICIALIZACIÓN ======================
+print("Iniciando aplicacion Club de Voley...")
+print(f"Modo: {'RENDER' if os.environ.get('RENDER') else 'LOCAL'}")
+
+# Crear conexión inicial para forzar creación de tablas
+try:
+    conn = sqlite3.connect(get_db_path())
+    conn.row_factory = sqlite3.Row
+    conn.execute("SELECT 1 FROM usuarios LIMIT 1")
+    print("Base de datos ya existe")
+    conn.close()
+except sqlite3.OperationalError:
+    print("Creando base de datos y tablas...")
+    conn = sqlite3.connect(get_db_path())
+    conn.row_factory = sqlite3.Row
+    create_tables(conn)
+    create_sample_data(conn)
+    conn.close()
+
+# ====================== EJECUCIÓN ======================
 if __name__ == '__main__':
-    print("Iniciando aplicacion Club de Voley...")
-    init_db()
-    
     port = int(os.environ.get('PORT', 5000))
     debug_mode = not os.environ.get('RENDER')
-    
-    print(f"Servidor iniciado en puerto {port}")
-    print(f"Modo debug: {debug_mode}")
-    
     app.run(host='0.0.0.0', port=port, debug=debug_mode)
